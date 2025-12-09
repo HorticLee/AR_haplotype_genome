@@ -73,8 +73,8 @@ evidence_modeler.pl -G ref.genome.fasta -g gene_predictions.gff -w weights.txt -
 
 ### evaluting the genome/gene sets using BUSCO
 ```bash
-BUSCO.py -i genome.fa -o busco.out -l ./brassicales_odb10 -m geno
-BUSCO.py -i pro.fa -o busco.out -l ./brassicales_odb10 -m prot
+busco -i genome.fa -o genome.busco.out -l ./brassicales_odb10 -m geno --offline
+busco -i pro.fa -o gene.busco.out -l ./brassicales_odb10 -m prot --offline
 ```
 ### remapping by hifi reads
 ```bash
