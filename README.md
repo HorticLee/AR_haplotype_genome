@@ -24,10 +24,11 @@ First, Hifiasm(https://github.com/chhylp123/hifiasm)  was used to conduct the ha
 hifiasm -o AR.asm -t 64 -h1 hic.R1.fq.gz -h2 hic.R2.fq.gz HiFi.reads.fasta.gz
 ```
 ## 3.0 HiC assembly
-Process the HiC reads using juicer pipleline and generate the "Merged_nodup.txt" (https://github.com/aidenlab/juicer) for each haplotype
+merge hap1.asm.p_ctg.fa and hap2.asm.p_ctg.fa as AR.contigs.fa, and mark hap1 and hap2 by contig names.
+Process the HiC reads using juicer pipleline and generate the "Merged_nodup.txt" (https://github.com/aidenlab/juicer) for AR.contigs.fa.
 ```bash
 bwa index AR.contigs.fa
-./generate_site.py MboI Ar.contigs.fa Ar.contigs.fa 
+./generate_site.py MboI AR.contigs AR.contigs.fa
 fastalength AR.contigs.fa |awk '{print$2"\t"$1}'  >chrom.sizes
 
 ./scripts/juicer.sh -t 50 -d ./ -s MboI -p ./references/chrom.sizes -z references/AR.contigs.fa -y references/AR.contigs.fa_MboI.txt -D ./
@@ -40,7 +41,7 @@ Fine-tuning the genome assembly using juicerbox and generate the final file
 ```bash
 run-asm-pipeline-post-review.sh -r AR.assembly AR.contigs.fa Merged_nodup.txt
 ```
-We will obtain the final hap1 and hap2 genome file
+The final genome file of hap1 and hap2, in addition to the unanchored scaffolds, will be obtained.
 	   
 ## 4.0 Genome annotation
 ### homolog annotation
