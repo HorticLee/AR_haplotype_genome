@@ -24,7 +24,8 @@ First, Hifiasm(https://github.com/chhylp123/hifiasm)  was used to conduct the ha
 hifiasm -o AR.asm -t 64 -h1 hic.R1.fq.gz -h2 hic.R2.fq.gz HiFi.reads.fasta.gz
 ```
 ## 3.0 HiC assembly
-merge hap1.asm.p_ctg.fa and hap2.asm.p_ctg.fa as AR.contigs.fa, and mark hap1 and hap2 by contig names.
+Merge hap1.asm.p_ctg.fa and hap2.asm.p_ctg.fa as AR.contigs.fa, and mark hap1 and hap2 by contig names.
+
 Process the HiC reads using juicer pipleline and generate the "Merged_nodup.txt" (https://github.com/aidenlab/juicer) for AR.contigs.fa.
 ```bash
 bwa index AR.contigs.fa
