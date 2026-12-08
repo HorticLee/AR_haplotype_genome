@@ -8,7 +8,7 @@ All scripts for the haplotype-resolved genome analyses of allotetraploid Asian h
 jellyfish count -C -c 8 -m 21 -s 64G -t 10 HiFi.reads.fasta.gz -o AR.count
 jellyfish histo -t 10 -l 1 -h 1000000 AR.count> AR.histo
 
-## Then, the reads.histo was used to do genome survey by genomescope2 (http://qb.cshl.edu/genomescope/genomescope2.0/)
+## Then, the AR.histo was used to do genome survey by genomescope2 (http://qb.cshl.edu/genomescope/genomescope2.0/)
 Rscript genomescope2.0.R -i AR.histo  -k 21 -p 4 -o ./ >log.txt
 
 ## Smudgeplot analysis (https://github.com/KamilSJaron/smudgeplot)
@@ -25,10 +25,11 @@ smudgeplot.py plot -t AR -o AR_smudgeplot AR_k21_pairs_text.smu
 hifiasm -o AR.asm -t 64 -h1 hic.R1.fq.gz -h2 hic.R2.fq.gz HiFi.reads.fasta.gz
 ```
 
-# 3.0 HiC assembly
+# 3.0 Hi-C assembly
 
 ```bash
-## Process the HiC reads using juicer (v1.6.2) (https://github.com/aidenlab/juicer) pipleline and generate the "Merged_nodup.txt" for hap1.asm.p_ctg.fa, hap2.asm.p_ctg.fa, respectively.
+## Process the Hi-C reads using juicer (v1.6.2) (https://github.com/aidenlab/juicer) pipleline and generate the "Merged_nodup.txt" for hap1.asm.p_ctg.fa, hap2.asm.p_ctg.fa, respectively.
+
 ## 3.1 hap1
 bwa index hap1.asm.p_ctg.fa
 ./generate_site.py MboI hap1.asm.p_ctg hap1.asm.p_ctg.fa
@@ -55,7 +56,7 @@ run-asm-pipeline.sh -r 0 hap2.asm.p_ctg.fa hap2.Merged_nodup.txt
 ## Fine-tuning the genome assembly using Juicebox  (v1.11.08) and generate the final file
 run-asm-pipeline-post-review.sh -r hap2.assembly hap2.asm.p_ctg.fa hap2.Merged_nodup.txt
 
-##The final genome file of hap1 and hap2, in addition to the unanchored scaffolds, will be obtained.
+## The final genome file of hap1 and hap2, in addition to the unanchored scaffolds, will be obtained.
 ```
 
 # 4.0 Genome annotation
@@ -85,7 +86,7 @@ evidence_modeler.pl -G ref.genome.fasta -g gene_predictions.gff -w weights.txt -
 
 # 5.0 Genome evaluation 
 ```bash
-## evaluting the genome/gene sets using BUSCO (v5.8.0)
+## evalute the genome/gene sets using BUSCO (v5.8.0)
 busco -i genome.fa -o genome.busco.out -l ./brassicales_odb10 -m geno --offline
 busco -i pro.fa -o gene.busco.out -l ./brassicales_odb10 -m prot --offline
 
@@ -96,9 +97,9 @@ pbmm2 align ref.genome.fasta HiFi.reads.fasta.gz --sample AR AR.align.bam
 meryl k=21 count threads=64 output read.meryl HiFi.reads.fasta.gz
 merqury.sh read.meryl ref.genome.fasta AR_QV
 
-## evaluating the genome using LAI (https://github.com/oushujun/LTR_retriever)
+## evalute the genome using LAI (https://github.com/oushujun/LTR_retriever)
 
-## To obtain raw input files with genometools and LTR_FINDER_parallel:
+## To obtain raw input files with GenomeTools and LTR_FINDER_parallel:
 gt suffixerator -db ref.genome.fasta -indexname ref.genome.fasta -tis -suf -lcp -des -ssp -sds -dna
 gt ltrharvest -index ref.genome.fasta -minlenltr 100 -maxlenltr 7000 -mintsd 4 -maxtsd 6 -motif TGCA -motifmis 1 -similar 90 -vic 10 -seed 20 -seqids yes > genome.fa.harvest.scn
 ltr_finder -D 15000 -d 1000 -L 7000 -l 100 -p 20 -C -M 0.9
@@ -108,12 +109,12 @@ LAI -genome genome.fa -intact genome.fa.pass.list -all genome.fa.out
 ## The phasing quality was calculated by calc_switchErr (https://github.com/tangerzhang/calc_switchErr) pipline
 ```
 
-# 6.0 repeat annotation
+# 6.0 Repeat annotation
 ```bash
 ## MITE-Hunter (v1.0)
 MITE_Hunter_manager.pl -i ref.genome.fasta -g fa -n 5 -c 20 -S 12345678
 
-## genometools (v1.6.2)
+## GenomeTools (v1.6.2)
 gt suffixerator -db ref.genome.fasta -indexname fa -tis -suf -lcp -des -ssp -dna && \
 gt ltrharvest -index fa.00 -similar 90 -vic 10 -seed 20 -seqids yes -minlenltr 100 -maxlenltr 7000 -mintsd 4 -maxtsd 6 -motif TGCA -motifmis 1 > harvest.scn
 
@@ -139,7 +140,7 @@ tRNAscan-SE -Q -G ref.genome.fasta -o tRNA.out -f out
 cmscan -Z `esl-seqstat --dna ref.genome.fasta | awk '{if($(0)~/^Total/) print $(4)*2/1000000;}'` --cut_ga --rfam --nohmmonly --tblout Rfam.out --cpu 20 --fmt 2 --clanin Rfam.clanin Rfam.cm Rfam.out  -t rfam_to_gff.pl ref.genome.fasta Rfam.out out.gff 
 ```
 
-# 8.0  comparative genomic analyses
+# 8.0  Comparative genomic analyses
 
 ```bash
 ## generate orthogroups gene sets using OrthoMCL (v2.0.9) software
@@ -150,19 +151,19 @@ orthomclPairs mysql.config orthomcl.log cleanup=no
 orthomclDumpPairsFiles mysql.config orthomcl.log
 /mcl  mclInput --abc -o result.out -I 1.5
 
-## construct the species tree using RaxML (v8.0.19)
+## construct the species tree using RAxML (v8.0.19)
 raxmlHPC-PTHREADS-SSE3 -s species.phy -n cinevo -m PROTGAMMALGX -f a -x 12345 -p 12345 -# 100 -T 60 -o AR
 
-##positive_selection
+## positive_selection
 codeml ctl
 
-##divergence_time
+## divergence_time
 mcmctree mcmctree_n.ctl 
 
-##expansion_contraction
+## expansion_contraction
 cafe tree in.tree load -i in.tab -p 0.05 -t 4 -l cafe.log
 
-##WGD
+## WGD
 MCScanX ./gene
 python synonymous_calc.py3 paralogous.pep paralogous.cds > out.ks
 ```
