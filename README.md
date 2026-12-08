@@ -105,8 +105,8 @@ ltr_finder -D 15000 -d 1000 -L 7000 -l 100 -p 20 -C -M 0.9
 LTR_retriever -genome ref.genome.fasta -inharvest harvest.scn -infinder finder.scn -threads 10 -trf_path trf_path
 LAI -genome genome.fa -intact genome.fa.pass.list -all genome.fa.out
 
+## The phasing quality was calculated by calc_switchErr (https://github.com/tangerzhang/calc_switchErr) pipline
 ```
-The phasing quality was calculated by calc_switchErr (https://github.com/tangerzhang/calc_switchErr) pipline
 
 # 6.0 repeat annotation
 ```bash
